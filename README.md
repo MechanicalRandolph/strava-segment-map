@@ -6,7 +6,7 @@ A map of 40 Strava segments in Albuquerque where my old Strava account still has
 
 ## What you are looking at
 
-- Each colored line is one Strava segment. The dot marks where the segment starts.
+- Each colored line is one Strava segment. A green dot marks the start and a checkered dot marks the finish, the same as on Strava.
 - The list on the left shows all 40 segments, sorted by the gap between my old time and my current time, smallest gap first.
 - Click a row in the list to zoom to that segment. Click a line on the map to see its details.
 - Use the checkboxes to show or hide segments. The box next to a color name turns that whole group on or off, and the **Show all** and **Hide all** buttons do everything at once.

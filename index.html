@@ -29,6 +29,11 @@
   .btns { display: flex; gap: 8px; margin-top: 8px; }
   .btns button { font: inherit; font-size: 12.5px; padding: 4px 10px; border: 1px solid #b8c1cc; border-radius: 6px; background: #fff; cursor: pointer; }
   .btns button:hover { background: #e4ebf3; }
+  .finish { border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.6); background: conic-gradient(#111 25%, #fff 0 50%, #111 0 75%, #fff 0) 0 0 / 7px 7px; box-sizing: border-box; }
+  .key { display: flex; gap: 14px; margin-top: 8px; font-size: 12px; color: #55606e; align-items: center; }
+  .key span { display: inline-flex; align-items: center; gap: 5px; }
+  .key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
+  .key .st { background: #1db954; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
   @media (max-width: 700px) { #wrap { flex-direction: column-reverse; } #side { width: 100%; max-width: none; height: 45%; border-right: 0; border-top: 1px solid #cfd6de; } }
 </style>
 </head>
@@ -38,6 +43,7 @@
     <header>
       <h1>Segments the old account still holds</h1>
       <p>40 segments, sorted by the time between the two accounts from smallest gap to largest and split into 7 color groups. Violet is the closest to beating, red the furthest. Click a row or a line. Use the checkboxes to show or hide segments.</p>
+      <div class="key"><span><i class="st"></i>Start</span><span><i class="finish"></i>Finish</span></div>
       <div class="btns"><button type="button" id="showAll">Show all</button><button type="button" id="hideAll">Hide all</button></div>
     </header>
     <div id="list"></div>
@@ -165,8 +171,9 @@ function select(s, zoom) {
   s.casing = L.polyline(s.ll, { color: "#fff", weight: 9, opacity: 0.9, smoothFactor: 0.5, lineJoin: "round", lineCap: "round" });
   s.line = L.polyline(s.ll, { color, weight: 5, opacity: 1, smoothFactor: 0.5, lineJoin: "round", lineCap: "round" });
   s.line.bindPopup("<b>" + s.name + "</b><br>" + s.mi + " mi<br>Old account: <b>" + s.oldT + "</b><br>New account: " + s.newT + "<br>Gap: " + fmtGap(s.gap) + '<br><a href="' + s.url + '" target="_blank" rel="noopener">Open on Strava</a>');
-  s.dot = L.circleMarker(s.ll[0], { radius: 5, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip("Start: " + s.name);
-  s.layer = L.layerGroup([s.casing, s.line, s.dot]).addTo(map);
+  s.dot = L.circleMarker(s.ll[0], { radius: 6, color: "#fff", weight: 2, fillColor: "#1db954", fillOpacity: 1 }).bindTooltip("Start: " + s.name);
+  s.end = L.marker(s.ll[s.ll.length - 1], { icon: L.divIcon({ className: "finish", iconSize: [14, 14], iconAnchor: [7, 7] }), keyboard: false }).bindTooltip("Finish: " + s.name);
+  s.layer = L.layerGroup([s.casing, s.line, s.dot, s.end]).addTo(map);
   s.visible = true;
   s.line.on("click", () => select(s, false));
   all.push(...s.ll);
