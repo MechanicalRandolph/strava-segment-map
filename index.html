@@ -101,8 +101,18 @@ const base = Math.floor(segs.length / 7), extra = segs.length % 7;
 let idx = 0;
 for (let g = 0; g < 7; g++) { const size = base + (g < extra ? 1 : 0); for (let k = 0; k < size; k++) segs[idx++].g = g; }
 
-const map = L.map("map", { minZoom: 11, maxZoom: 18, maxBounds: [[34.98, -106.78], [35.20, -106.46]] });
-L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { minZoom: 11, maxZoom: 18, maxNativeZoom: 16, attribution: "USGS The National Map" }).addTo(map);
+const map = L.map("map", { minZoom: 11, maxZoom: 19, maxBounds: [[34.98, -106.78], [35.20, -106.46]] });
+const esri = name => "https://server.arcgisonline.com/ArcGIS/rest/services/" + name + "/MapServer/tile/{z}/{y}/{x}";
+const esriNote = "Imagery &copy; Esri, Maxar, Earthstar Geographics";
+const sat = () => L.tileLayer(esri("World_Imagery"), { minZoom: 11, maxZoom: 19, attribution: esriNote });
+const streets = () => L.tileLayer(esri("Reference/World_Transportation"), { minZoom: 11, maxZoom: 19, attribution: "Streets &copy; Esri" });
+const baseMaps = {
+  "Satellite with street names": L.layerGroup([sat(), streets()]),
+  "Satellite only": sat(),
+  "Street map": L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { minZoom: 11, maxZoom: 19, maxNativeZoom: 16, attribution: "USGS The National Map" })
+};
+baseMaps["Satellite with street names"].addTo(map);
+L.control.layers(baseMaps, null, { collapsed: false }).addTo(map);
 const all = [];
 const list = document.getElementById("list");
 const groupBoxes = [];
@@ -127,10 +137,10 @@ function select(s, zoom) {
 // draw longest first so the short sprints end up on top
 [...segs].reverse().forEach(s => {
   const color = COLORS[s.g][1];
-  s.casing = L.polyline(s.ll, { color: "#111", weight: 8, opacity: 0.75 });
+  s.casing = L.polyline(s.ll, { color: "#fff", weight: 9, opacity: 0.9 });
   s.line = L.polyline(s.ll, { color, weight: 5, opacity: 1 });
   s.line.bindPopup("<b>" + s.name + "</b><br>" + s.mi + " mi<br>Old account: <b>" + s.oldT + "</b><br>New account: " + s.newT + "<br>Gap: " + fmtGap(s.gap) + '<br><a href="' + s.url + '" target="_blank" rel="noopener">Open on Strava</a>');
-  s.dot = L.circleMarker(s.ll[0], { radius: 4, color: "#111", weight: 1.5, fillColor: color, fillOpacity: 1 }).bindTooltip("Start: " + s.name);
+  s.dot = L.circleMarker(s.ll[0], { radius: 5, color: "#fff", weight: 2, fillColor: color, fillOpacity: 1 }).bindTooltip("Start: " + s.name);
   s.layer = L.layerGroup([s.casing, s.line, s.dot]).addTo(map);
   s.visible = true;
   s.line.on("click", () => select(s, false));

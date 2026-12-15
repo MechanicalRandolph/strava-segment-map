@@ -11,6 +11,7 @@ A map of 40 Strava segments in Albuquerque where my old Strava account still has
 - Click a row in the list to zoom to that segment. Click a line on the map to see its details.
 - Use the checkboxes to show or hide segments. The box next to a color name turns that whole group on or off, and the **Show all** and **Hide all** buttons do everything at once.
 - Each segment has a **Strava** link that opens its page on Strava.
+- The box in the top right corner switches the background between satellite with street names, satellite only, and a plain street map.
 
 Each segment shows:
 
@@ -74,5 +75,6 @@ In order, the values are: segment name, distance in miles, old account time, cur
 ## Credits
 
 - Map display: [Leaflet](https://leafletjs.com/)
-- Background map: USGS The National Map
+- Satellite imagery and street names: Esri World Imagery and World Transportation
+- Street map: USGS The National Map
 - Segment names and times: Strava
