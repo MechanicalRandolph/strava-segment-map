@@ -144,7 +144,7 @@ segs.forEach((s, i) => {
     const h = document.createElement("label"); h.className = "grp";
     h.innerHTML = '<input type="checkbox" checked id="grp' + s.g + '" title="Show or hide this color group"><span class="chip" style="background:' + COLORS[s.g][1] + '"></span>' + COLORS[s.g][0] + " &middot; gap " + fmtGap(inG[0].gap) + " to " + fmtGap(inG[inG.length - 1].gap);
     const gb = h.querySelector("input");
-    gb.addEventListener("change", () => inG.forEach(x => setVisible(x, gb.checked)));
+    gb.addEventListener("change", () => { const on = gb.checked; inG.forEach(x => setVisible(x, on)); });
     groupBoxes[s.g] = gb;
     list.appendChild(h);
   }
