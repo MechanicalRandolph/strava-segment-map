@@ -45,7 +45,7 @@ Most are on the North Diversion Channel trail and the Osuna / Bear Canyon path. 
 - Times were read from Strava on December 14, 2026. They do not update on their own.
 - The old account has 135 segments in total. This map only shows the 40 where the old account is still faster.
 - 19 segments could not be compared yet (Strava stopped showing times partway through, and some segments are flagged hazardous), so they are not on the map.
-- Segment lines are drawn from 6 GPS points each, so they are close to the real path but not exact.
+- Segment lines follow the GPS track from my old rides, drawn as smooth curves through those points. Phone GPS can be off by a few yards, so a line may sit slightly to one side of the trail.
 
 ## How to run it yourself
 
