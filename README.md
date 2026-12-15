@@ -1,0 +1,76 @@
+# Strava Segment Map
+
+A map of 40 Strava segments in Albuquerque where my old Strava account still has a faster time than my current one. I use it to pick which segments to go after next.
+
+**Live map:** https://mechanicalrandolph.github.io/strava-segment-map/
+
+## What you are looking at
+
+- Each colored line is one Strava segment. The dot marks where the segment starts.
+- The list on the left shows all 40 segments, sorted by the gap between my old time and my current time, smallest gap first.
+- Click a row in the list to zoom to that segment. Click a line on the map to see its details.
+
+Each segment shows:
+
+| Field | Meaning |
+|---|---|
+| Gap | How much time I need to cut to beat my old time |
+| Old account | My best time on the old account (the time to beat) |
+| New account | My best time on the current account |
+| Distance | Segment length in miles |
+
+## What the colors mean
+
+The 40 segments are sorted by gap and split into 7 groups, colored in rainbow order. Violet is the closest to being beaten. Red is the furthest away.
+
+| Color | Gap to beat | Segments |
+|---|---|---|
+| Violet | 1 to 8 seconds | 6 |
+| Indigo | 9 to 12 seconds | 6 |
+| Blue | 13 to 17 seconds | 6 |
+| Green | 18 to 28 seconds | 6 |
+| Yellow | 34 to 42 seconds | 6 |
+| Orange | 50 seconds to 1:06 | 5 |
+| Red | 1:20 to 3:56 | 5 |
+
+## Where the segments are
+
+Most are on the North Diversion Channel trail and the Osuna / Bear Canyon path. The rest are around UNM and downtown, along the Bosque trail, and on Montaño.
+
+## About the data
+
+- Times were read from Strava on December 14, 2026. They do not update on their own.
+- The old account has 135 segments in total. This map only shows the 40 where the old account is still faster.
+- 19 segments could not be compared yet (Strava stopped showing times partway through, and some segments are flagged hazardous), so they are not on the map.
+- Segment lines are drawn from 6 GPS points each, so they are close to the real path but not exact.
+
+## How to run it yourself
+
+There is nothing to install. The whole map is one file.
+
+1. Download `index.html`.
+2. Open it in a web browser.
+3. Stay connected to the internet, because the background map loads online.
+
+## How to update the times
+
+All the data is in the `SEG` list near the top of the script in `index.html`. Each line is one segment:
+
+```js
+["Road bike", 0.47, "2:06", "2:07", "14442,60493;14303,60479;..."],
+```
+
+In order, the values are: segment name, distance in miles, old account time, current account time, and the GPS points. To update a time, change the fourth value. The sorting, the 7 color groups and the list all rebuild themselves when the page loads. If the current time becomes faster than the old time, delete that line.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The map, the segment data and the code, all in one file |
+| `README.md` | This page |
+
+## Credits
+
+- Map display: [Leaflet](https://leafletjs.com/)
+- Background map: USGS The National Map
+- Segment names and times: Strava

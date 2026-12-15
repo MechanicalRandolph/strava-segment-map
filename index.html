@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strava segments to take back</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; color: #1c2430; }
+  #wrap { display: flex; height: 100%; }
+  #side { width: 380px; max-width: 45%; overflow-y: auto; border-right: 1px solid #cfd6de; background: #f7f9fb; }
+  #map { flex: 1; }
+  header { padding: 14px 16px 10px; border-bottom: 1px solid #cfd6de; background: #fff; position: sticky; top: 0; z-index: 2; }
+  h1 { font-size: 17px; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 12.5px; color: #55606e; line-height: 1.4; }
+  .grp { padding: 8px 16px 4px; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .chip { width: 22px; height: 6px; border-radius: 3px; border: 1px solid rgba(0,0,0,.45); flex: none; }
+  .row { display: grid; grid-template-columns: 26px 1fr auto; gap: 6px; padding: 6px 16px; font-size: 13px; cursor: pointer; align-items: baseline; }
+  .row:hover, .row.on { background: #e4ebf3; }
+  .num { color: #7a8594; font-variant-numeric: tabular-nums; }
+  .t { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .sub { grid-column: 2 / 4; font-size: 11.5px; color: #66717f; font-variant-numeric: tabular-nums; }
+  @media (max-width: 700px) { #wrap { flex-direction: column-reverse; } #side { width: 100%; max-width: none; height: 45%; border-right: 0; border-top: 1px solid #cfd6de; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <div id="side">
+    <header>
+      <h1>Segments the old account still holds</h1>
+      <p>40 segments, sorted by the time between the two accounts from smallest gap to largest and split into 7 color groups. Violet is the closest to beating, red the furthest. Click a row or a line.</p>
+    </header>
+    <div id="list"></div>
+  </div>
+  <div id="map"></div>
+</div>
+<script>
+// name, distance (mi), old-account best, current-account best, sampled points "latFrac,lngFrac" (lat = 35 + a/1e5, lng = -(106 + b/1e5))
+const SEG = [
+["Road bike",0.47,"2:06","2:07","14442,60493;14303,60479;14169,60474;14039,60471;13904,60467;13759,60476"],
+["TD's TT",0.18,"1:23","1:24","14572,58919;14500,58923;14506,58868;14503,58816;14505,58766;14502,58705"],
+["The Kessel Run",0.38,"0:40","0:42","7982,63795;7997,63904;8012,64062;8037,64240;8058,64378;8070,64474"],
+["Osuna Climb, Pennsylvania to Wyoming",0.48,"3:01","3:03","13803,55642;13809,55485;13852,55360;13849,55221;13846,55030;13832,54828"],
+["Osuna to Mont",1.46,"6:05","6:12","15179,60474;14750,60478;14293,60479;13915,60467;13512,60532;13132,60717"],
+["Bridge from Downtown",0.24,"0:45","0:53","8027,64984;8013,64868;7998,64771;7992,64710;7986,64640;7973,64562"],
+["Bridgeland - Southbound",1.06,"4:29","4:38","15179,60474;14860,60479;14518,60495;14209,60475;13928,60468;13674,60541"],
+["Diversion Channel Osuna to Nordeste",1.73,"7:08","7:18","15194,60470;14688,60479;14174,60474;13714,60475;13269,60611;12868,60952"],
+["Schons Bosque Sprint at midway n turnaround",1.18,"4:05","4:15","4362,66247;4030,66501;3714,66672;3382,66754;3063,66830;2757,66889"],
+["Bear Canyon Curves",0.58,"2:05","2:16","14832,59487;14959,59619;15085,59774;15129,59976;15206,60134;15184,60329"],
+["Osuna-Jefferson Via I25 Ped Bridge TT",0.42,"1:51","2:03","14520,58940;14621,58921;14658,58979;14728,59061;14764,59240;14807,59435"],
+["Montano Sidewalk Slog",0.41,"2:44","2:56","14996,68667;15074,68821;15145,68960;15197,69080;15233,69193;15258,69331"],
+["NB sticker bench sprint",0.37,"1:24","1:37","15008,60490;15126,60488;15219,60448;15184,60332;15198,60199;15183,60078"],
+["Aztec to Menaul",0.75,"2:42","2:56","12003,61253;11763,61253;11535,61252;11331,61250;11124,61260;10915,61243"],
+["Col du Coal pt. 1",0.39,"1:39","1:55","7968,64525;7948,64356;7930,64220;7914,64093;7895,63958;7878,63832"],
+["Climb to the I-25 overpass",0.22,"1:13","1:29","14743,59121;14729,59057;14680,59054;14653,58946;14580,58917;14498,58914"],
+["Bridge to Bridge",3.27,"12:36","12:53","13826,55457;13812,56575;14241,57648;14491,58739;14868,59523;15216,60446"],
+["EB Penn to park",0.35,"1:56","2:13","13806,55669;13801,55547;13832,55454;13854,55346;13851,55238;13837,55093"],
+["Jefferson - Osuna",0.58,"3:24","3:42","14742,59117;14664,58988;14500,58923;14505,58749;14507,58588;14495,58372"],
+["Westbound I40 Bosque Access",0.92,"3:44","4:02","10459,67344;10475,67670;10495,68008;10522,68339;10561,68665;10574,68973"],
+["Osuna climb, San Pedro to Louisiana",0.51,"2:58","3:17","14092,57374;13983,57250;13896,57118;13852,56953;13853,56779;13825,56589"],
+["Yale Sprint",0.11,"0:15","0:36","9134,62281;9159,62296;9181,62305;9188,62320;9188,62342;9209,62350"],
+["Bridge to Branch",0.95,"3:41","4:05","14095,60474;14373,60495;14665,60487;14937,60486;15218,60453;15204,60123"],
+["Osuna climb, San Mateo to San Pedro",0.58,"2:43","3:11","14489,58251;14437,58030;14330,57879;14268,57722;14215,57546;14126,57411"],
+["Osuna over bridge to Diversion",1.01,"4:03","4:37","14632,58921;14741,59131;14848,59504;15080,59761;15181,60085;15203,60414"],
+["TJ'S TT",0.76,"2:27","3:04","12539,61219;12714,61104;12903,60933;13083,60774;13315,60585;13549,60535"],
+["Yale Climb",0.12,"0:21","1:00","8567,62245;8558,62267;8543,62290;8526,62296;8509,62297;8485,62300"],
+["Osuna climb, Louisiana to Pennsylvania",0.48,"2:15","2:54","13812,56539;13841,56340;13856,56158;13860,55992;13835,55840;13809,55690"],
+["Psych to Indian School",0.54,"1:37","2:18","9618,62422;9777,62447;9936,62477;10087,62493;10206,62492;10361,62438"],
+["Beat Da Bus",0.14,"0:27","1:09","8575,62212;8568,62240;8555,62273;8537,62294;8513,62297;8485,62300"],
+["NB Div Chan - Cand to Nordeste",0.87,"2:42","3:32","12120,61255;12349,61253;12603,61188;12792,61030;13001,60848;13240,60642"],
+["Diversion Branch-off",0.63,"2:42","3:33","15131,60023;15102,59800;14985,59635;14864,59515;14795,59352;14754,59174"],
+["Indian School to I-40 North",0.81,"2:30","3:23","10469,62352;10616,62123;10678,61800;10682,61479;10818,61244;11069,61248"],
+["Osuna bike path San Peter to Wy",1.58,"8:37","9:34","14055,57328;13852,56948;13819,56433;13833,55835;13851,55369;13830,54814"],
+["Diversion ch. Menaul to Comanche",0.92,"2:51","3:57","11400,61250;11676,61243;11955,61254;12226,61259;12487,61237;12703,61115"],
+["Tucker to Menaul",1.52,"4:51","6:11","9839,62458;10186,62494;10545,62258;10688,61677;10891,61241;11344,61252"],
+["Diversion ch. Menaul to I-25 Bike bridge",2.02,"6:07","8:13","11337,61252;11932,61254;12495,61235;12946,60895;13475,60536;13924,60472"],
+["Arroyo Speedway",2.73,"8:31","11:09","10038,62489;10616,62123;10921,61239;11727,61250;12517,61228;13174,60688"],
+["NDC IS-Monti",2.63,"7:52","10:46","10540,62266;10695,61282;11470,61253;12219,61259;12859,60975;13541,60533"],
+["Indian School to Branch",4.09,"13:13","17:09","10534,62273;11221,61254;12465,61241;13541,60533;14478,60508;15205,60139"]
+];
+// Seven groups, smallest gap first: violet, indigo, blue, green, yellow, orange, red (red = longest times)
+const COLORS = [["Violet","#8e24aa"],["Indigo","#3949ab"],["Blue","#1e88e5"],["Green","#2e9e44"],["Yellow","#f2c500"],["Orange","#f57c00"],["Red","#e02020"]];
+const secs = t => { const p = t.split(":").map(Number); return p[0] * 60 + p[1]; };
+const fmtGap = s => s < 60 ? s + " s" : Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+const segs = SEG.map(([name, mi, oldT, newT, pts]) => ({
+  name, mi, oldT, newT, old: secs(oldT), gap: secs(newT) - secs(oldT),
+  ll: pts.split(";").map(p => { const [a, b] = p.split(",").map(Number); return [35 + a / 1e5, -(106 + b / 1e5)]; })
+})).sort((a, b) => a.gap - b.gap || a.old - b.old || a.name.localeCompare(b.name));
+// split 40 into 7 groups as evenly as possible: the first groups take the extras (6,6,6,6,6,5,5)
+const base = Math.floor(segs.length / 7), extra = segs.length % 7;
+let idx = 0;
+for (let g = 0; g < 7; g++) { const size = base + (g < extra ? 1 : 0); for (let k = 0; k < size; k++) segs[idx++].g = g; }
+
+const map = L.map("map", { minZoom: 11, maxZoom: 18, maxBounds: [[34.98, -106.78], [35.20, -106.46]] });
+L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { minZoom: 11, maxZoom: 18, maxNativeZoom: 16, attribution: "USGS The National Map" }).addTo(map);
+const all = [];
+const list = document.getElementById("list");
+let current = null;
+function select(s, zoom) {
+  if (current) { current.row.classList.remove("on"); current.line.setStyle({ weight: 5 }); }
+  current = s; s.row.classList.add("on"); s.line.setStyle({ weight: 9 }); s.casing.bringToFront(); s.line.bringToFront();
+  if (zoom) map.fitBounds(s.line.getBounds().pad(0.6), { maxZoom: 17 });
+  s.line.openPopup();
+  s.row.scrollIntoView({ block: "nearest" });
+}
+// draw longest first so the short sprints end up on top
+[...segs].reverse().forEach(s => {
+  const color = COLORS[s.g][1];
+  s.casing = L.polyline(s.ll, { color: "#111", weight: 8, opacity: 0.75 }).addTo(map);
+  s.line = L.polyline(s.ll, { color, weight: 5, opacity: 1 }).addTo(map);
+  s.line.bindPopup("<b>" + s.name + "</b><br>" + s.mi + " mi<br>Old account: <b>" + s.oldT + "</b><br>New account: " + s.newT + "<br>Gap: " + fmtGap(s.gap));
+  L.circleMarker(s.ll[0], { radius: 4, color: "#111", weight: 1.5, fillColor: color, fillOpacity: 1 }).addTo(map).bindTooltip("Start: " + s.name);
+  s.line.on("click", () => select(s, false));
+  all.push(...s.ll);
+});
+let lastG = -1;
+segs.forEach((s, i) => {
+  if (s.g !== lastG) {
+    lastG = s.g;
+    const inG = segs.filter(x => x.g === s.g);
+    const h = document.createElement("div"); h.className = "grp";
+    h.innerHTML = '<span class="chip" style="background:' + COLORS[s.g][1] + '"></span>' + COLORS[s.g][0] + " &middot; gap " + fmtGap(inG[0].gap) + " to " + fmtGap(inG[inG.length - 1].gap);
+    list.appendChild(h);
+  }
+  const r = document.createElement("div"); r.className = "row";
+  r.innerHTML = '<span class="num">' + (i + 1) + '</span><span>' + s.name + '</span><span class="t">' + fmtGap(s.gap) + '</span><span class="sub">' + s.mi + " mi &middot; old account " + s.oldT + " &middot; new account " + s.newT + "</span>";
+  r.addEventListener("click", () => select(s, true));
+  list.appendChild(r); s.row = r;
+});
+map.fitBounds(L.latLngBounds(all).pad(0.05));
+</script>
+</body>
+</html>
