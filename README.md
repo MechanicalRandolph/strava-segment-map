@@ -9,6 +9,8 @@ A map of 40 Strava segments in Albuquerque where my old Strava account still has
 - Each colored line is one Strava segment. The dot marks where the segment starts.
 - The list on the left shows all 40 segments, sorted by the gap between my old time and my current time, smallest gap first.
 - Click a row in the list to zoom to that segment. Click a line on the map to see its details.
+- Use the checkboxes to show or hide segments. The box next to a color name turns that whole group on or off, and the **Show all** and **Hide all** buttons do everything at once.
+- Each segment has a **Strava** link that opens its page on Strava.
 
 Each segment shows:
 
@@ -57,10 +59,10 @@ There is nothing to install. The whole map is one file.
 All the data is in the `SEG` list near the top of the script in `index.html`. Each line is one segment:
 
 ```js
-["Road bike", 0.47, "2:06", "2:07", "14442,60493;14303,60479;..."],
+["Road bike", 0.47, "2:06", "2:07", "14442,60493;14303,60479;...", 9162054],
 ```
 
-In order, the values are: segment name, distance in miles, old account time, current account time, and the GPS points. To update a time, change the fourth value. The sorting, the 7 color groups and the list all rebuild themselves when the page loads. If the current time becomes faster than the old time, delete that line.
+In order, the values are: segment name, distance in miles, old account time, current account time, the GPS points, and the Strava segment number (the number at the end of the segment's Strava web address). To update a time, change the fourth value. The sorting, the 7 color groups and the list all rebuild themselves when the page loads. If the current time becomes faster than the old time, delete that line.
 
 ## Files
 
