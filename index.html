@@ -34,7 +34,25 @@
   .key span { display: inline-flex; align-items: center; gap: 5px; }
   .key i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
   .key .st { background: #1db954; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.4); }
-  @media (max-width: 700px) { #wrap { flex-direction: column-reverse; } #side { width: 100%; max-width: none; height: 45%; border-right: 0; border-top: 1px solid #cfd6de; } }
+  #listToggle { display: none; }
+  @media (max-width: 700px) {
+    html, body { height: 100dvh; }
+    #wrap { flex-direction: column-reverse; }
+    #side { width: 100%; max-width: none; height: 55%; border-right: 0; border-top: 1px solid #cfd6de; }
+    #side.big { height: 85%; }
+    #side.small { height: auto; overflow: hidden; }
+    #side.small #list, #side.small .key, #side.small #showAll, #side.small #hideAll { display: none; }
+    header { position: static; padding: 8px 12px; }
+    header p { display: none; }
+    h1 { font-size: 15px; margin: 0; }
+    .key { margin-top: 4px; }
+    .btns { margin-top: 6px; flex-wrap: wrap; }
+    .btns button { padding: 7px 12px; font-size: 14px; }
+    #listToggle { display: inline-block; margin-left: auto; }
+    .row { padding: 9px 12px; font-size: 14px; grid-template-columns: 22px 24px 1fr auto; }
+    .row input, .grp input { width: 18px; height: 18px; }
+    .grp { padding: 10px 12px 4px; }
+  }
 </style>
 </head>
 <body>
@@ -44,7 +62,7 @@
       <h1>Old account segments to beat</h1>
       <p>81 segments. 40 where the old account is faster, sorted by the time between the two accounts and split into 7 color groups (violet is the closest to beating, red the furthest). 41 in light blue that the new account has never ridden, with the speed needed to beat the old time. Click a row or a line. Use the checkboxes to show or hide segments.</p>
       <div class="key"><span><i class="st"></i>Start</span><span><i class="finish"></i>Finish</span></div>
-      <div class="btns"><button type="button" id="showAll">Show all</button><button type="button" id="hideAll">Hide all</button></div>
+      <div class="btns"><button type="button" id="showAll">Show all</button><button type="button" id="hideAll">Hide all</button><button type="button" id="listToggle">Bigger list</button></div>
     </header>
     <div id="list"></div>
   </div>
@@ -193,7 +211,7 @@ const baseMaps = {
   "Street map": L.tileLayer("https://basemap.nationalmap.gov/arcgis/rest/services/USGSTopo/MapServer/tile/{z}/{y}/{x}", { minZoom: 11, maxZoom: 19, maxNativeZoom: 16, attribution: "USGS The National Map" })
 };
 baseMaps["Satellite with street names"].addTo(map);
-L.control.layers(baseMaps, null, { collapsed: false }).addTo(map);
+L.control.layers(baseMaps, null, { collapsed: window.innerWidth <= 700 }).addTo(map);
 const all = [];
 const list = document.getElementById("list");
 const groupBoxes = [];
@@ -252,6 +270,18 @@ segs.forEach((s, i) => {
 document.getElementById("showAll").addEventListener("click", () => segs.forEach(x => setVisible(x, true)));
 document.getElementById("hideAll").addEventListener("click", () => segs.forEach(x => setVisible(x, false)));
 map.fitBounds(L.latLngBounds(all).pad(0.05));
+// Phone layout: one button cycles the list between half screen, most of the screen, and hidden.
+(() => {
+  const side = document.getElementById("side"), b = document.getElementById("listToggle");
+  const steps = [["", "Bigger list"], ["big", "Hide list"], ["small", "Show list"]];
+  let i = 0;
+  b.addEventListener("click", () => {
+    i = (i + 1) % steps.length;
+    side.className = steps[i][0];
+    b.textContent = steps[i][1];
+    setTimeout(() => map.invalidateSize(), 50);
+  });
+})();
 </script>
 </body>
 </html>
