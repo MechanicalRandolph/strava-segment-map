@@ -1,13 +1,13 @@
 # Strava Segment Map
 
-A map of 81 Strava segments in Albuquerque that my old Strava account still holds over my current one: 40 where the old account has the faster time, and 41 that my current account has never ridden. I use it to pick which segments to go after next.
+A map of 89 Strava segments in Albuquerque that my old Strava account still holds over my current one: 45 where the old account has the faster time, and 44 that my current account has never ridden. I use it to pick which segments to go after next.
 
 **Live map:** https://mechanicalrandolph.github.io/strava-segment-map/
 
 ## What you are looking at
 
 - Each colored line is one Strava segment. A green dot marks the start and a checkered dot marks the finish, the same as on Strava.
-- The list on the left shows all 81 segments. The first 40 are sorted by the gap between my old time and my current time, smallest gap first. The last 41 are the never-ridden ones, sorted by the speed needed to beat the old time, slowest first.
+- The list on the left shows all 89 segments. The first 45 are sorted by the gap between my old time and my current time, smallest gap first. The last 44 are the never-ridden ones, sorted by the speed needed to beat the old time, slowest first.
 - Click a row in the list to zoom to that segment. Click a line on the map to see its details.
 - Use the checkboxes to show or hide segments. The box next to a color name turns that whole group on or off, and the **Show all** and **Hide all** buttons do everything at once.
 - Each segment has a **Strava** link that opens its page on Strava.
@@ -24,18 +24,18 @@ Each segment shows:
 
 ## What the colors mean
 
-The 40 segments where both accounts have a time are sorted by gap and split into 7 groups, colored in rainbow order. Violet is the closest to being beaten. Red is the furthest away.
+The 45 segments where both accounts have a time are sorted by gap and split into 7 groups, colored in rainbow order. Violet is the closest to being beaten. Red is the furthest away.
 
 | Color | Gap to beat | Segments |
 |---|---|---|
-| Violet | 1 to 8 seconds | 6 |
-| Indigo | 9 to 12 seconds | 6 |
-| Blue | 13 to 17 seconds | 6 |
+| Violet | 1 to 7 seconds | 7 |
+| Indigo | 8 to 12 seconds | 7 |
+| Blue | 13 to 18 seconds | 7 |
 | Green | 18 to 28 seconds | 6 |
-| Yellow | 34 to 42 seconds | 6 |
-| Orange | 50 seconds to 1:06 | 5 |
-| Red | 1:20 to 3:56 | 5 |
-| Light blue | Never ridden on the current account | 41 |
+| Yellow | 34 to 39 seconds | 6 |
+| Orange | 41 to 57 seconds | 6 |
+| Red | 1:06 to 3:56 | 6 |
+| Light blue | Never ridden on the current account | 44 |
 
 The light blue segments have no gap, because the current account has no time on them. They show the average speed needed to beat the old account's time instead.
 
@@ -45,9 +45,9 @@ Most are on the North Diversion Channel trail and the Osuna / Bear Canyon path. 
 
 ## About the data
 
-- Times were read from Strava on December 14, 2026. They do not update on their own.
-- The old account has 135 segments in total. This map shows the 40 where the old account is still faster and the 41 the current account has never ridden. The 35 where the current account is already faster are left off.
-- 19 segments could not be compared yet (Strava stopped showing times partway through, and some segments are flagged hazardous), so they are not on the map.
+- Times were read from Strava on December 14 and 17, 2026. They do not update on their own.
+- The old account has 135 segments in total. This map shows the 45 where the old account is still faster and the 44 the current account has never ridden. The 37 where the current account is already faster are left off.
+- 9 segments could not be compared because Strava flags them as hazardous and hides their times, so they are not on the map.
 - Segment lines follow the GPS track from my old rides, drawn as smooth curves through those points. Phone GPS can be off by a few yards, so a line may sit slightly to one side of the trail.
 
 ## How to run it yourself
